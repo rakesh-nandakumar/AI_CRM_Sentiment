@@ -1,0 +1,21 @@
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+import os
+
+db = SQLAlchemy()
+
+def init_db(app):
+    database_url = os.getenv('DATABASE_URL', 'sqlite:///social_crm.db')
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    db.init_app(app)
+    
+    # Create engine for services
+    engine = create_engine(database_url)
+    SessionLocal = sessionmaker(bind=engine)
+    
+    # Store for use in services
+    app.config['DB_SESSION'] = SessionLocal
+    
+    return db
